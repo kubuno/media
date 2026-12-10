@@ -28,6 +28,10 @@ pub async fn fetch(
     album: Option<&str>,
     duration: Option<i32>,
 ) -> Option<Lyrics> {
+    // Demo: never query the lyrics sites.
+    if crate::services::demo::enabled() {
+        return None;
+    }
     let artist = artist.trim();
     let title = title.trim();
     if artist.is_empty() || title.is_empty() {

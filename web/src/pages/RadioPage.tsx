@@ -10,6 +10,7 @@ import { mediaApi, type RadioStation, type RadioDiscoverResult } from '../api'
 import { usePlayerStore } from '../store/playerStore'
 import { DARK_PAGE } from '../darkTheme'
 import { SignedImg } from '../components/SignedImg'
+import { useMediaDemo, DemoNotice } from '../demo'
 
 type Tab = 'all' | 'favorites' | 'recent' | 'mine'
 
@@ -244,6 +245,7 @@ function DiscoverDialog({ onClose, onAdd }: {
 export default function RadioPage() {
   const { t } = useTranslation('media')
   const qc = useQueryClient()
+  const demo = useMediaDemo()
   const { confirm, confirmState, handleConfirm, handleCancel } = useConfirm()
 
   const [tab, setTab]       = useState<Tab>('all')
@@ -316,11 +318,18 @@ export default function RadioPage() {
                 <p className="text-xs text-white/55 mt-1.5">Des milliers de stations du monde entier</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button size="sm" icon={<Globe size={15} />} onClick={() => setShowDiscover(true)}>{t('media_radio_discover')}</Button>
-              <Button size="sm" icon={<Plus size={15} />} onClick={() => { setEditing(null); setShowForm(true) }}>{t('media_radio_add')}</Button>
-            </div>
+            {!demo && (
+              <div className="flex items-center gap-2">
+                <Button size="sm" icon={<Globe size={15} />} onClick={() => setShowDiscover(true)}>{t('media_radio_discover')}</Button>
+                <Button size="sm" icon={<Plus size={15} />} onClick={() => { setEditing(null); setShowForm(true) }}>{t('media_radio_add')}</Button>
+              </div>
+            )}
           </div>
+          {demo && (
+            <div className="mb-4 max-w-xl">
+              <DemoNotice>Demo: web radio is disabled. Stations cannot be added and no stream is relayed by the server.</DemoNotice>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {TABS.map(tb => {
               const active = tab === tb.id

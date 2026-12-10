@@ -111,8 +111,20 @@ pub fn build(state: AppState) -> Router {
         .route("/admin/enrich",           post(admin::trigger_enrich))
         .layer(axum::middleware::from_fn_with_state(state.clone(), require_auth));
 
+    // Module info for the web UI (demo flag).
+    let info = Router::new().route(
+        "/settings",
+        get(|axum::extract::State(s): axum::extract::State<AppState>| async move {
+            axum::Json(serde_json::json!({ "module": "media", "demo": s.settings.demo_mode }))
+        }),
+    );
+
     Router::new()
         .nest("/", authed)
+        .merge(info)
+        // Demo mode: refuse every route that reaches a third party. A no-op
+        // unless `demo_mode` is set.
+        .layer(axum::middleware::from_fn_with_state(state.clone(), crate::services::demo::demo_guard))
         .layer(TraceLayer::new_for_http())
         .layer(CorsLayer::permissive())
         .with_state(state)

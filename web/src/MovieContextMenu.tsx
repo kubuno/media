@@ -13,6 +13,7 @@ import { mediaApi, type Movie } from './api'
 import { useMediaQueueStore } from './store/mediaQueueStore'
 import { useTrailerStore } from './store/trailerStore'
 import { useIdentifyStore } from './store/identifyStore'
+import { useMediaDemo } from './demo'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -121,7 +122,10 @@ export default function MovieContextMenu({ movie, position, onClose }: Props) {
     navigate(`/media/watch/movie/${movie.id}`)
   }
 
-  const items: MenuItem[] = [
+  const demo = useMediaDemo()
+  // Demo: trailer search, metadata refresh and match fixing reach third-party services.
+  const externalLabels = new Set([t('media_menu_play_trailer'), t('media_menu_refresh_meta'), t('media_menu_fix_match')])
+  const allItems: MenuItem[] = [
     { type: 'label', text: movie.release_date ? `${movie.title} · ${new Date(movie.release_date).getFullYear()}` : movie.title },
     { type: 'action', icon: <Bookmark className="w-4 h-4" />, label: inWatchlist ? t('media_menu_remove_watchlist') : t('media_menu_add_watchlist'), onClick: handleWatchlistToggle },
     { type: 'action', icon: <Share2 className="w-4 h-4" />,    label: t('media_menu_share'),        onClick: handleShare },
@@ -145,6 +149,7 @@ export default function MovieContextMenu({ movie, position, onClose }: Props) {
     { type: 'action', icon: <History className="w-4 h-4" />, label: t('media_menu_view_history'),   onClick: handleViewHistory },
     { type: 'action', icon: <Info    className="w-4 h-4" />, label: t('media_menu_view_info'),      onClick: handleViewInfo },
   ]
+  const items = demo ? allItems.filter(i => i.type !== 'action' || !externalLabels.has(i.label as string)) : allItems
 
   return (
     <>

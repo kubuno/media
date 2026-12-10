@@ -1,3 +1,5 @@
+pub mod demo;
+pub mod net_guard;
 pub mod ffprobe;
 pub mod ffmpeg;
 pub mod hls;

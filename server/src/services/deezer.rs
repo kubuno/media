@@ -23,6 +23,9 @@ struct DeezerArtist {
 
 /// Returns the best available artist photo URL for `name`, or None.
 pub async fn artist_image(name: &str) -> Option<String> {
+    if crate::services::demo::enabled() {
+        return None;
+    }
     let name = name.trim();
     if name.is_empty() {
         return None;
@@ -59,6 +62,9 @@ struct DeezerAlbum {
 
 /// Returns an album cover URL for "artist title", or None.
 pub async fn album_cover(artist: &str, title: &str) -> Option<String> {
+    if crate::services::demo::enabled() {
+        return None;
+    }
     let q = format!("{} {}", artist.trim(), title.trim());
     if q.trim().is_empty() {
         return None;

@@ -156,10 +156,19 @@ async fn main() -> Result<()> {
         .await
         .context("Migrations")?;
 
-        // Synchronise the builtin web-radio catalogue (idempotent upsert by slug).
-        kubuno_media::services::radio_catalog::seed(&pool).await;
-        // Synchronise the builtin web-TV catalogue (idempotent upsert by slug).
-        kubuno_media::services::tv_catalog::seed(&pool).await;
+        // Synchronise the builtin web-radio and web-TV catalogues (idempotent
+        // upsert by slug). Not in the demo: their streams are third-party URLs.
+        if !settings.demo_mode {
+            kubuno_media::services::radio_catalog::seed(&pool).await;
+            kubuno_media::services::tv_catalog::seed(&pool).await;
+        }
+    }
+
+    kubuno_media::services::demo::init(settings.demo_mode);
+    if settings.demo_mode {
+        tracing::warn!(
+            "DEMO MODE: no web radio / IPTV proxy, no metadata provider, no trailer search"
+        );
     }
 
     let http = Client::new();
@@ -207,7 +216,9 @@ async fn main() -> Result<()> {
     }
 
     // Worker metadata TMDB (tourne en continu, traite les pending_meta)
-    workers::metadata::start(state.db.clone(), state.settings.clone()).await;
+    if !settings.demo_mode {
+        workers::metadata::start(state.db.clone(), state.settings.clone()).await;
+    }
 
     // Scan de démarrage + watcher filesystem
     if settings.scan.watch_filesystem {

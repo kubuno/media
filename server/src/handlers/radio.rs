@@ -434,12 +434,17 @@ pub async fn stream(
         .await?;
     let url = row.ok_or_else(|| MediaError::NotFound(format!("Station {id}")))?.stream_url;
 
-    let upstream = state.http.get(&url)
-        .header(header::USER_AGENT, UA)
-        .header(header::ACCEPT, "*/*")
-        .send()
-        .await
-        .map_err(|e| MediaError::Upstream(e.to_string()))?;
+    // Resolved, checked and pinned on every hop: see `services::net_guard`.
+    let upstream = crate::services::net_guard::guarded_get(
+        &url,
+        &[(header::USER_AGENT, UA), (header::ACCEPT, "*/*")],
+        None,
+    )
+    .await
+    .map_err(|e| {
+        tracing::warn!(error = %e, "Radio stream fetch refused or failed");
+        MediaError::Upstream("Flux inaccessible".into())
+    })?;
 
     if !upstream.status().is_success() {
         return Err(MediaError::Upstream(format!("Flux {} ({})", url, upstream.status())));

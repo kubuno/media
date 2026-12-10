@@ -11,6 +11,7 @@ import {
 } from './api'
 import { useIdentifyStore, type IdentifyTarget } from './store/identifyStore'
 import { SignedImg } from './components/SignedImg'
+import { useMediaDemo } from './demo'
 
 // One dialog, four kinds of candidates. The union keeps a single result list.
 type AnyCandidate =
@@ -184,6 +185,7 @@ function IdentifyDialogInner({ target }: { target: IdentifyTarget }) {
   }
 
   const Icon = KIND_ICON[target.kind]
+  const demo = useMediaDemo()
 
   return (
     <div
@@ -194,6 +196,11 @@ function IdentifyDialogInner({ target }: { target: IdentifyTarget }) {
         className="bg-surface-0 rounded-2xl shadow-2xl p-5 w-full max-w-xl max-h-[80vh] flex flex-col mx-4"
         onClick={e => e.stopPropagation()}
       >
+        {demo && (
+          <p className="mb-3 rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs text-text-secondary">
+            Demo: online metadata providers are disabled, so no match can be searched or applied.
+          </p>
+        )}
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-text-primary flex items-center gap-2">

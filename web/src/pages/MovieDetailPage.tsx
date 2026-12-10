@@ -10,6 +10,7 @@ import {
 import { mediaApi, posterUrl, type Movie, type CastMember } from '../api'
 import { useMediaVideoStore } from '../store/mediaVideoStore'
 import { useTrailerStore } from '../store/trailerStore'
+import { useMediaDemo } from '../demo'
 import { useIdentifyStore } from '../store/identifyStore'
 import { Button, MenuDropdown, useMenuDropdown, type MenuItem } from '@ui'
 import { SignedImg } from '../components/SignedImg'
@@ -155,6 +156,7 @@ export default function MovieDetailPage() {
   const queryClient    = useQueryClient()
   const openPlayer     = useMediaVideoStore(s => s.open)
   const openTrailer    = useTrailerStore(s => s.openTrailer)
+  const demo           = useMediaDemo()
   const openIdentify   = useIdentifyStore(s => s.open)
   const metaMenu       = useMenuDropdown()
   const [imgError, setImgError]           = useState(false)
@@ -372,7 +374,9 @@ export default function MovieDetailPage() {
               </Button>
               <button
                 onClick={handleTrailer}
-                className="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-md font-medium text-sm border border-white/20 transition-colors"
+                disabled={demo}
+                title={demo ? 'Disabled in the demo' : undefined}
+                className="disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-md font-medium text-sm border border-white/20 transition-colors"
               >
                 <Clapperboard className="w-4 h-4" />
                 Bande annonce

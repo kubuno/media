@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Tv, Heart, HeartOff, Plus, Search, Play, Trash2, X, Globe, Loader2, Link2, ExternalLink, Maximize,
 } from 'lucide-react'
+import { useMediaDemo, DemoNotice } from '../demo'
 import { Button, Input, ConfirmDialog, MenuDropdown, type MenuDropdownPos, type MenuItem } from '@ui'
 import { useConfirm, useAuthStore, signedUrl } from '@kubuno/sdk'
 import { mediaApi, type TvChannel, type TvDiscoverResult } from '../api'
@@ -311,6 +312,7 @@ function DiscoverDialog({ onClose, onAdd }: {
 export default function TVPage() {
   const { t } = useTranslation('media')
   const qc = useQueryClient()
+  const demo = useMediaDemo()
   const { confirm, confirmState, handleConfirm, handleCancel } = useConfirm()
 
   const [tab, setTab]       = useState<Tab>('all')
@@ -391,11 +393,18 @@ export default function TVPage() {
                 <p className="text-xs text-white/55 mt-1.5">Chaînes en direct du monde entier</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button size="sm" icon={<Globe size={15} />} onClick={() => setShowDiscover(true)}>Découvrir</Button>
-              <Button size="sm" icon={<Plus size={15} />} onClick={() => setShowForm(true)}>Ajouter</Button>
-            </div>
+            {!demo && (
+              <div className="flex items-center gap-2">
+                <Button size="sm" icon={<Globe size={15} />} onClick={() => setShowDiscover(true)}>Découvrir</Button>
+                <Button size="sm" icon={<Plus size={15} />} onClick={() => setShowForm(true)}>Ajouter</Button>
+              </div>
+            )}
           </div>
+          {demo && (
+            <div className="mb-4 max-w-xl">
+              <DemoNotice>Demo: live TV is disabled. Channels cannot be added and no stream is relayed by the server.</DemoNotice>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {TABS.map(tb => {
               const active = tab === tb.id

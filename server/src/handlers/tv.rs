@@ -445,18 +445,26 @@ fn is_manifest(url: &url::Url, content_type: &str) -> bool {
 }
 
 /// Fetch a remote HLS resource; manifests are rewritten, segments streamed.
-async fn proxy_fetch(state: &AppState, raw_url: &str) -> Result<Response, MediaError> {
+async fn proxy_fetch(_state: &AppState, raw_url: &str) -> Result<Response, MediaError> {
     let parsed = url::Url::parse(raw_url)
         .map_err(|_| MediaError::Validation("URL invalide".into()))?;
     ensure_public_http(&parsed)?;
 
-    let upstream = state.http
-        .get(parsed.clone())
-        .header(header::USER_AGENT, "Mozilla/5.0 (X11; Linux x86_64) KubunoMedia/0.1")
-        .header(header::ACCEPT, "*/*")
-        .send()
-        .await
-        .map_err(|e| MediaError::Upstream(e.to_string()))?;
+    // Every hop is resolved and checked, and the connection pinned to the
+    // validated address: see `services::net_guard`.
+    let upstream = crate::services::net_guard::guarded_get(
+        parsed.as_str(),
+        &[
+            (header::USER_AGENT, "Mozilla/5.0 (X11; Linux x86_64) KubunoMedia/0.1"),
+            (header::ACCEPT, "*/*"),
+        ],
+        None,
+    )
+    .await
+    .map_err(|e| {
+        tracing::warn!(error = %e, "TV stream fetch refused or failed");
+        MediaError::Upstream("Flux inaccessible".into())
+    })?;
 
     if !upstream.status().is_success() {
         return Err(MediaError::Upstream(format!("Flux {} ({})", parsed, upstream.status())));

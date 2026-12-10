@@ -9,6 +9,14 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Added
+
+- Demo mode (`KUBUNO_DEMO_MODE=1`, handed down by the core on a public demo): web radio and live TV cannot be added, discovered or streamed through the server, metadata providers, lyrics sites and trailer search are never queried, and the built-in radio and TV catalogues and the metadata worker are not started (403 `DEMO_DISABLED`). The radio, TV, identify and trailer screens explain why.
+
+### Security
+
+- Radio and live TV stream proxies now resolve the target host on every hop (redirects included), refuse internal, loopback, link-local and VPN addresses (IPv6 ranges included) and pin the connection to the validated address.
+
 ## [0.1.10] - 2026-12-10
 
 ### Changed
